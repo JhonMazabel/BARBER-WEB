@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seguimiento de Barberos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B1A17;
+    --ink-soft:#2B2823;
+    --paper:#F7F3EC;
+    --paper-dim:#EDE7DA;
+    --leather:#6B3A2C;
+    --brass:#B9873F;
+    --brass-light:#E9C888;
+    --ok:#4F7A5B;
+    --ok-bg:#E4EEE4;
+    --warn:#B4762A;
+    --warn-bg:#F5E7CF;
+    --danger:#A6392F;
+    --danger-bg:#F3DEDA;
+    --line:#DDD3BF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+  }
+  .stripe{
+    height:6px;
+    background:repeating-linear-gradient(135deg,var(--leather) 0 14px,var(--paper) 14px 20px,var(--brass) 20px 34px,var(--paper) 34px 40px);
+  }
+  header.topbar{
+    background:var(--ink);
+    color:var(--paper);
+    padding:22px 28px 18px;
+  }
+  .topbar-inner{
+    max-width:1100px;
+    margin:0 auto;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .brand{
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    letter-spacing:0.04em;
+    font-size:26px;
+    text-transform:uppercase;
+  }
+  .brand span{color:var(--brass-light);}
+  .subbrand{
+    font-size:12.5px;
+    color:#C9C2B4;
+    margin-top:2px;
+    letter-spacing:0.02em;
+  }
+  #status-pill{
+    font-size:11px;
+    padding:5px 11px;
+    border-radius:99px;
+    background:rgba(255,255,255,0.08);
+    color:#D8D2C3;
+    border:1px solid rgba(255,255,255,0.14);
+  }
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:24px 20px 70px;
+  }
+  .panel{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 22px;
+    margin-bottom:20px;
+    box-shadow:0 1px 2px rgba(27,26,23,0.04);
+  }
+  .panel h2{
+    font-family:'Oswald',sans-serif;
+    font-size:14px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--leather);
+    margin:0 0 14px 0;
+  }
+  /* Month chips */
+  .month-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .year-nav{display:flex;align-items:center;gap:8px;margin-right:6px;font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;}
+  .year-nav button{
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);
+    width:26px;height:26px;border-radius:7px;cursor:pointer;font-size:14px;
+  }
+  .chip-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;flex:1;}
+  .chip{
+    flex:0 0 auto;
+    padding:8px 14px;
+    border-radius:99px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    color:var(--ink-soft);
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .chip:hover{border-color:var(--brass);}
+  .chip.active{
+    background:var(--leather);
+    border-color:var(--leather);
+    color:#fff;
+  }
+  /* Week tabs */
+  .week-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+  .week-tab{
+    padding:9px 14px;
+    border-radius:9px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .week-tab.active{
+    background:var(--brass);
+    border-color:var(--brass);
+    color:var(--ink);
+  }
+  .week-tab .rng{display:block;font-weight:400;font-size:10.5px;opacity:.75;margin-top:1px;}
+
+  /* Barber cards */
+  #barbers-list{display:flex;flex-direction:column;gap:12px;}
+  .barber-card{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    background:linear-gradient(180deg,#fff,var(--paper) 180%);
+  }
+  .barber-top{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;
+  }
+  .avatar{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--leather);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:14px;
+    flex:0 0 auto;
+  }
+  .name-input{
+    font-family:'Oswald',sans-serif;
+    font-weight:600;font-size:16px;
+    border:none;border-bottom:1.5px dashed transparent;
+    background:transparent;color:var(--ink);
+    padding:2px 2px;min-width:120px;
+  }
+  .name-input:hover,.name-input:focus{border-bottom-color:var(--brass);outline:none;}
+  .goal-wrap{display:flex;align-items:center;gap:6px;font-size:12px;color:#7A7364;margin-left:auto;}
+  .goal-wrap input{
+    width:52px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;text-align:center;
+  }
+  .badge{
+    font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;
+    letter-spacing:.02em;
+  }
+  .badge.ok{background:var(--ok-bg);color:var(--ok);}
+  .badge.warn{background:var(--warn-bg);color:var(--warn);}
+  .badge.danger{background:var(--danger-bg);color:var(--danger);}
+  .remove-btn{
+    border:none;background:none;color:#B7ACA0;cursor:pointer;font-size:16px;padding:2px 6px;
+  }
+  .remove-btn:hover{color:var(--danger);}
+
+  .days-row{display:grid;grid-template-columns:repeat(7,1fr) auto;gap:8px;align-items:end;}
+  .day-cell{display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .day-label{font-size:10.5px;color:#8A8272;font-weight:600;text-transform:uppercase;}
+  .day-date{font-size:10px;color:#B2A992;margin-top:-3px;}
+  .day-cell.outside .day-label,.day-cell.outside .day-date{opacity:.45;}
+  .day-input{
+    width:100%;
+    text-align:center;
+    padding:8px 2px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;
+    font-weight:700;
+    color:var(--ink);
+    background:var(--paper);
+  }
+  .day-cell.outside .day-input{background:#F1EDE3;color:#B2A992;}
+  .day-input:focus{outline:2px solid var(--brass);outline-offset:1px;background:#fff;}
+  .total-cell{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;}
+  .total-num{font-family:'Oswald',sans-serif;font-weight:700;font-size:20px;}
+
+  .add-barber{
+    margin-top:6px;
+    display:flex;align-items:center;gap:8px;
+    padding:10px 14px;border-radius:10px;
+    border:1.5px dashed var(--line);
+    background:transparent;color:var(--leather);
+    font-weight:600;font-size:13px;cursor:pointer;width:100%;justify-content:center;
+  }
+  .add-barber:hover{border-color:var(--leather);background:var(--paper-dim);}
+
+  /* Monthly summary */
+  .summary-grid{display:flex;flex-direction:column;gap:10px;}
+  .summary-row{display:flex;align-items:center;gap:12px;}
+  .summary-name{width:120px;font-size:13px;font-weight:600;flex:0 0 auto;}
+  .bar-track{flex:1;height:10px;background:var(--paper-dim);border-radius:99px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--brass),var(--leather));border-radius:99px;}
+  .summary-val{width:90px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#7A7364;flex:0 0 auto;}
+
+  .toolbar{display:flex;gap:10px;justify-content:flex-end;margin-top:-6px;margin-bottom:16px;flex-wrap:wrap;}
+  .tool-btn{
+    font-size:12px;font-weight:600;padding:7px 13px;border-radius:8px;
+    border:1px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer;
+  }
+  .tool-btn:hover{border-color:var(--leather);color:var(--leather);}
+  #file-input{display:none;}
+  .empty-msg{font-size:13px;color:#9A9282;text-align:center;padding:20px;}
+  footer{
+    text-align:center;font-size:11.5px;color:#A79E8D;padding:20px 0 30px;
+  }
+</style>
+</head>
+<body>
+
+<div class="stripe"></div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="brand">Seguimiento <span>· Barbería</span></div>
+      <div class="subbrand">Servicios diarios por barbero, semana a semana</div>
+    </div>
+    <div id="status-pill">Cargando…</div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <button class="tool-btn" id="btn-export">Exportar datos (JSON)</button>
+    <button class="tool-btn" id="btn-import">Importar datos</button>
+    <input type="file" id="file-input" accept="application/json">
+  </div>
+
+  <div class="panel">
+    <h2>Mes</h2>
+    <div class="month-row">
+      <div class="year-nav">
+        <button id="year-prev">‹</button>
+        <span id="year-label"></span>
+        <button id="year-next">›</button>
+      </div>
+      <div class="chip-scroll" id="month-chips"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Semana</h2>
+    <div class="week-tabs" id="week-tabs"></div>
+  </div>
+
+  <div class="panel">
+    <h2 id="barbers-heading">Servicios por barbero</h2>
+    <div id="barbers-list"></div>
+    <button class="add-barber" id="btn-add-barber">+ Agregar barbero</button>
+  </div>
+
+  <div class="panel">
+    <h2>Resumen del mes</h2>
+    <div class="summary-grid" id="summary-grid"></div>
+  </div>
+
+  <footer>Los datos se guardan automáticamente mientras uses este panel dentro de Claude.</footer>
+</main>
+
+<script>
+(function(){
+  const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  const DIAS = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+
+  const today = new Date();
+  let state = {
+    year: today.getFullYear(),
+    month: today.getMonth(),
+    weekIndex: 0,
+    barbers: [],       // {id, name, goal}
+    services: {}        // { [barberId]: { [dateISO]: count } }
+  };
+
+  let storageMode = "memory"; // becomes "persisted" if window.storage works
+
+  function uid(){ return 'b_' + Math.random().toString(36).slice(2,9); }
+
+  function pad(n){ return n<10 ? '0'+n : ''+n; }
+  function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+
+  function getMonthWeeks(year, monthIndex){
+    const firstDay = new Date(year, monthIndex, 1);
+    const lastDay = new Date(year, monthIndex+1, 0);
+    let start = new Date(firstDay);
+    const dow = (start.getDay()+6)%7; // Monday = 0
+    start.setDate(start.getDate()-dow);
+    const weeks = [];
+    let cur = new Date(start);
+    while(cur <= lastDay){
+      const week = [];
+      for(let i=0;i<7;i++){ week.push(new Date(cur)); cur.setDate(cur.getDate()+1); }
+      weeks.push(week);
+      if(weeks.length>6) break;
+    }
+    return weeks;
+  }
+
+  function fmtDayNum(d){ return d.getDate(); }
+  function fmtRange(week, monthIndex){
+    const a=week[0], b=week[6];
+    const short=(d)=> d.getDate()+' '+MESES[d.getMonth()].slice(0,3).toLowerCase();
+    return short(a)+' – '+short(b);
+  }
+
+  // ---------- Persistence ----------
+  async function loadData(){
+    try{
+      if(!window.storage) throw new Error('no storage api');
+      const b = await window.storage.get('barbers-v1').catch(()=>null);
+      const s = await window.storage.get('services-v1').catch(()=>null);
+      if(b) state.barbers = JSON.parse(b.value);
+      if(s) state.services = JSON.parse(s.value);
+      storageMode = "persisted";
+    }catch(e){
+      storageMode = "memory";
+    }
+    if(!state.barbers || state.barbers.length===0){
+      state.barbers = [
+        {id:uid(), name:"Carlos", goal:35},
+        {id:uid(), name:"Andrés", goal:35},
+        {id:uid(), name:"Miguel", goal:35}
+      ];
+      state.services = {};
+      persist();
+    }
+    updateStatusPill();
+  }
+
+  let saveTimer=null;
+  function persist(){
+    if(storageMode!="persisted") return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async ()=>{
+      try{
+        await window.storage.set('barbers-v1', JSON.stringify(state.barbers));
+        await window.storage.set('services-v1', JSON.stringify(state.services));
+      }catch(e){ /* ignore */ }
+    }, 250);
+  }
+
+  function updateStatusPill(){
+    const el = document.getElementById('status-pill');
+    el.textContent = storageMode==="persisted" ? "● Guardado automático activo" : "○ Sesión temporal (exporta para no perder datos)";
+  }
+
+  // ---------- Rendering ----------
+  function render(){
+    renderYearMonth();
+    renderWeekTabs();
+    renderBarbers();
+    renderSummary();
+  }
+
+  function renderYearMonth(){
+    document.getElementById('year-label').textContent = state.year;
+    const wrap = document.getElementById('month-chips');
+    wrap.innerHTML = '';
+    MESES.forEach((m,i)=>{
+      const chip = document.createElement('div');
+      chip.className = 'chip' + (i===state.month ? ' active' : '');
+      chip.textContent = m;
+      chip.onclick = ()=>{ state.month=i; state.weekIndex=0; render(); };
+      wrap.appendChild(chip);
+    });
+  }
+
+  function currentWeeks(){ return getMonthWeeks(state.year, state.month); }
+
+  function renderWeekTabs(){
+    const weeks = currentWeeks();
+    if(state.weekIndex >= weeks.length) state.weekIndex = 0;
+    const wrap = document.getElementById('week-tabs');
+    wrap.innerHTML = '';
+    weeks.forEach((week,i)=>{
+      const tab = document.createElement('div');
+      tab.className = 'week-tab' + (i===state.weekIndex ? ' active' : '');
+      tab.innerHTML = 'Semana '+(i+1)+'<span class="rng">'+fmtRange(week,state.month)+'</span>';
+      tab.onclick = ()=>{ state.weekIndex=i; render(); };
+      wrap.appendChild(tab);
+    });
+  }
+
+  function getCount(barberId, dateISO){
+    return (state.services[barberId] && state.services[barberId][dateISO]) || 0;
+  }
+  function setCount(barberId, dateISO, val){
+    if(!state.services[barberId]) state.services[barberId] = {};
+    if(val>0) state.services[barberId][dateISO] = val;
+    else delete state.services[barberId][dateISO];
+    persist();
+  }
+
+  function statusFor(total, goal){
+    if(!goal || goal<=0) return {cls:'ok', label:'Sin meta'};
+    const pct = total/goal;
+    if(pct>=1) return {cls:'ok', label:'Meta cumplida'};
+    if(pct>=0.7) return {cls:'warn', label:'Cerca de la meta'};
+    return {cls:'danger', label:'Por debajo'};
+  }
+
+  function renderBarbers(){
+    const weeks = currentWeeks();
+    const week = weeks[state.weekIndex];
+    const list = document.getElementById('barbers-list');
+    list.innerHTML = '';
+    document.getElementById('barbers-heading').textContent =
+      'Servicios · Semana '+(state.weekIndex+1)+' ('+fmtRange(week,state.month)+')';
+
+    if(state.barbers.length===0){
+      list.innerHTML = '<div class="empty-msg">Aún no hay barberos. Agrega el primero abajo.</div>';
+      return;
+    }
+
+    state.barbers.forEach(b=>{
+      const card = document.createElement('div');
+      card.className = 'barber-card';
+
+      let weekTotal = 0;
+      week.forEach(d=>{ weekTotal += getCount(b.id, iso(d)); });
+      const st = statusFor(weekTotal, b.goal);
+
+      const top = document.createElement('div');
+      top.className = 'barber-top';
+      const initials = (b.name||'?').trim().slice(0,1).toUpperCase() || '?';
+      top.innerHTML = `
+        <div class="avatar">${initials}</div>
+        <input class="name-input" value="${b.name.replace(/"/g,'&quot;')}" data-id="${b.id}" data-role="name">
+        <span class="badge ${st.cls}">${st.label}</span>
+        <div class="goal-wrap">
+          Meta/sem
+          <input type="number" min="0" value="${b.goal}" data-id="${b.id}" data-role="goal">
+        </div>
+        <button class="remove-btn" data-id="${b.id}" data-role="remove" title="Eliminar barbero">✕</button>
+      `;
+      card.appendChild(top);
+
+      const daysRow = document.createElement('div');
+      daysRow.className = 'days-row';
+      week.forEach((d,idx)=>{
+        const outside = d.getMonth()!==state.month;
+        const cell = document.createElement('div');
+        cell.className = 'day-cell' + (outside ? ' outside' : '');
+        const val = getCount(b.id, iso(d));
+        cell.innerHTML = `
+          <div class="day-label">${DIAS[idx]}</div>
+          <div class="day-date">${fmtDayNum(d)}</div>
+          <input class="day-input" type="number" min="0" value="${val || ''}" placeholder="0"
+                 data-id="${b.id}" data-date="${iso(d)}">
+        `;
+        daysRow.appendChild(cell);
+      });
+      const totalCell = document.createElement('div');
+      totalCell.className = 'total-cell';
+      totalCell.innerHTML = `<div class="day-label">Total</div><div class="total-num">${weekTotal}</div>`;
+      daysRow.appendChild(totalCell);
+
+      card.appendChild(daysRow);
+      list.appendChild(card);
+    });
+
+    // wire events
+    list.querySelectorAll('[data-role="name"]').forEach(inp=>{
+      inp.addEventListener('change', e=>{
+        const id = e.target.dataset.id;
+        const b = state.barbers.find(x=>x.id===id);
+        b.name = e.target.value || 'Sin nombre';
+        persist();
+        render();
+      });
+    });
+    list.querySelectorAll('[data-role="goal"]').forEach(inp=>{
+      inp.addEventListener('change', e=>{
+        const id = e.target.dataset.id;
+        const b = state.barbers.find(x=>x.id===id);
+        b.goal = Math.max(0, parseInt(e.target.value)||0);
+        persist();
+        render();
+      });
+    });
+    list.querySelectorAll('[data-role="remove"]').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        const id = e.target.dataset.id;
+        if(confirm('¿Eliminar a este barbero? Se perderá su historial.')){
+          state.barbers = state.barbers.filter(x=>x.id!==id);
+          delete state.services[id];
+          persist();
+          render();
+        }
+      });
+    });
+    list.querySelectorAll('.day-input').forEach(inp=>{
+      inp.addEventListener('change', e=>{
+        const id = e.target.dataset.id;
+        const date = e.target.dataset.date;
+        const val = Math.max(0, parseInt(e.target.value)||0);
+        setCount(id, date, val);
+        renderBarbers();
+        renderSummary();
+      });
+    });
+  }
+
+  function renderSummary(){
+    const grid = document.getElementById('summary-grid');
+    grid.innerHTML = '';
+    if(state.barbers.length===0){ grid.innerHTML = '<div class="empty-msg">Sin datos todavía.</div>'; return; }
+
+    const monthStr = state.year+'-'+pad(state.month+1);
+    let max = 1;
+    const totals = state.barbers.map(b=>{
+      let total = 0;
+      const dict = state.services[b.id] || {};
+      Object.keys(dict).forEach(dateISO=>{
+        if(dateISO.startsWith(monthStr)) total += dict[dateISO];
+      });
+      max = Math.max(max, total);
+      return {b, total};
+    });
+
+    totals.forEach(({b,total})=>{
+      const row = document.createElement('div');
+      row.className = 'summary-row';
+      const pct = Math.round((total/max)*100);
+      row.innerHTML = `
+        <div class="summary-name">${b.name}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="summary-val">${total} servicios</div>
+      `;
+      grid.appendChild(row);
+    });
+  }
+
+  // ---------- Global controls ----------
+  document.getElementById('year-prev').onclick = ()=>{ state.year--; render(); };
+  document.getElementById('year-next').onclick = ()=>{ state.year++; render(); };
+
+  document.getElementById('btn-add-barber').onclick = ()=>{
+    state.barbers.push({id:uid(), name:'Nuevo barbero', goal:35});
+    persist();
+    render();
+  };
+
+  document.getElementById('btn-export').onclick = ()=>{
+    const blob = new Blob([JSON.stringify({barbers:state.barbers, services:state.services}, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'seguimiento-barberos-'+iso(new Date())+'.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  document.getElementById('btn-import').onclick = ()=>{
+    document.getElementById('file-input').click();
+  };
+  document.getElementById('file-input').addEventListener('change', (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      try{
+        const data = JSON.parse(ev.target.result);
+        if(data.barbers) state.barbers = data.barbers;
+        if(data.services) state.services = data.services;
+        persist();
+        render();
+        alert('Datos importados correctamente.');
+      }catch(err){
+        alert('El archivo no tiene un formato válido.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // ---------- Init ----------
+  loadData().then(render);
+})();
+</script>
+</body>
+</html>
